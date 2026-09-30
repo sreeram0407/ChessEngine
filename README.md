@@ -1,6 +1,19 @@
-# ChessEngine
+# Hybrid Chess Engine
 
 A hybrid chess engine that blends neural network evaluation with classical negamax search and alpha-beta pruning.
+
+## Quick start
+
+From the repository root:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install python-chess torch numpy pygame
+python play_hybrid_chess.py
+```
+
+For the graphical interface, run `python ChessMain.py`. Model weights and the opening book are optional; without them, the engine uses classical evaluation and search.
 
 ## Architecture
 
@@ -8,7 +21,7 @@ A hybrid chess engine that blends neural network evaluation with classical negam
 - **BaseChessEngine** — Shared search infrastructure: negamax with alpha-beta pruning, transposition tables, null move pruning, late move reductions, killer/history heuristics, and quiescence search.
 - **TraditionalChessEngine** — Handcrafted evaluation: material, piece-square tables, pawn structure, king safety, mobility, development, center control.
 - **SoulChessEngine** — Endgame specialist with check extensions, static exchange evaluation (SEE), and fork detection.
-- **Neural Networks** — A value network (position evaluation) and policy network (move suggestion) trained on GM games. 3-layer CNN → fully connected, ~2.4M parameters.
+- **Neural Networks** — A value network (position evaluation) and policy network (move suggestion) trainable on PGN game data. 3-layer CNN → fully connected.
 
 ## Setup
 
@@ -42,9 +55,9 @@ python play_hybrid_chess.py
 ## How It Works
 
 The engine uses iterative deepening with aspiration windows at the root. At each leaf node, evaluation is a weighted blend:
-- Quiet positions: 60% neural network + 40% traditional
-- Tactical positions / checks: 30% neural + 70% traditional
-- Endgames: delegated entirely to the specialized SoulChessEngine
+- Default evaluation: 60% neural network + 40% traditional
+- Positions in check or identified as endgames by the evaluator: 30% neural + 70% traditional
+- Positions matched by the endgame-routing heuristics: delegated to the specialized SoulChessEngine
 
 The policy network guides move ordering by suggesting high-probability moves to search first, similar to AlphaZero's approach but using alpha-beta instead of MCTS.
 
